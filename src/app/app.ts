@@ -1,15 +1,18 @@
-import { NgOptimizedImage } from '@angular/common';
+import { isPlatformBrowser, NgOptimizedImage } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   Component,
+  inject,
   NgZone,
   OnDestroy,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import { SupabaseService } from './core/supabase.service';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +24,9 @@ import { filter, Subscription } from 'rxjs';
 export class App implements OnDestroy {
   readonly menuOpen = signal(false);
   readonly donationDetailsOpen = signal(false);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly supabase = inject(SupabaseService);
+  readonly aboutPage = this.supabase.aboutPage;
   private popupTimer?: ReturnType<typeof setTimeout>;
   private readonly routeSubscription: Subscription;
 
@@ -31,10 +37,14 @@ export class App implements OnDestroy {
   ) {
     this.routeSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.updateDonationPopup(event.urlAfterRedirects));
+      .subscribe((event) => {
+        this.updateDonationPopup(event.urlAfterRedirects);
+        this.scrollToTop();
+      });
 
     afterNextRender(() => {
       this.updateDonationPopup(this.router.url);
+      void this.refreshAboutPage();
     });
   }
 
@@ -81,6 +91,22 @@ export class App implements OnDestroy {
   private isHomePageUrl(url: string): boolean {
     const path = url.split(/[?#]/, 1)[0];
     return path === '/' || path === '/home';
+  }
+
+  private async refreshAboutPage(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || !this.supabase.isConfigured) return;
+
+    try {
+      this.supabase.aboutPage.set(await this.supabase.getAboutPage());
+    } catch (error) {
+      console.error('Unable to load organization details from Supabase.', error);
+    }
+  }
+
+  private scrollToTop(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
   }
 
   private clearPopupTimer(): void {

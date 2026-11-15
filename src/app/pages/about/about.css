@@ -213,19 +213,36 @@
   padding: 0 0 1rem 1rem;
 }
 
-.ab-story__img-wrap {
-  min-height: 25rem;
+.ab-story__photos {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ab-story__photos figure {
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
-  border-radius: 1.1rem;
-  background: var(--soft-accent);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fff;
   box-shadow: var(--shadow-card);
 }
 
-.ab-story__img-wrap img {
+.ab-story__photos img {
+  display: block;
   width: 100%;
-  height: 100%;
-  min-height: 25rem;
-  object-fit: cover;
+  max-height: 22rem;
+  object-fit: contain;
+}
+
+.ab-story__photos figcaption {
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .ab-story__badge {
@@ -294,7 +311,7 @@
 
 .ab-founder__logo-wrap img {
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: contain;
 }
 
@@ -415,6 +432,37 @@
   gap: 0.55rem;
   color: rgba(255, 255, 255, 0.86);
   font-size: 0.84rem;
+}
+
+.ab-trust__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 1.5rem;
+  margin: 1.7rem 0 0;
+}
+
+.ab-trust__details div {
+  min-width: 0;
+}
+
+.ab-trust__details dt {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ab-trust__details dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.ab-trust__details a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .ab-trust__stats {
@@ -549,9 +597,8 @@
     min-height: auto;
   }
 
-  .ab-story__img-wrap,
-  .ab-story__img-wrap img {
-    min-height: 19rem;
+  .ab-story__photos {
+    gap: 0.5rem;
   }
 
   .ab-story__badge {
@@ -561,6 +608,10 @@
 
   .ab-trust__stats {
     gap: 0.6rem;
+  }
+
+  .ab-trust__details {
+    grid-template-columns: 1fr;
   }
 
   .ab-trust__stat {

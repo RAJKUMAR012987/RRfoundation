@@ -6,12 +6,52 @@
         <h1 id="admin-config-title">Admin dashboard setup required</h1>
         <p>
           Set the Supabase project URL and publishable key in
-          <code>src/environments/environment.ts</code>, then apply the SQL migration in
-          <code>supabase/migrations</code>.
+          <code>src/environments/environment.ts</code>, then run
+          <code>supabase/new_database_setup.sql</code> in the Supabase SQL Editor.
         </p>
       </section>
     } @else if (loading()) {
       <p class="admin-loading" role="status">Loading dashboard…</p>
+    } @else if (passwordResetMode()) {
+      <section class="admin-login" aria-labelledby="admin-reset-title">
+        <a class="admin-brand" routerLink="/home" aria-label="RRNGO home">
+          <img ngSrc="/rr-trust-logo.jpeg" width="762" height="617" alt="" />
+        </a>
+        <p class="admin-eyebrow">Private workspace</p>
+        <h1 id="admin-reset-title">Set a new password</h1>
+        <p class="admin-login__intro">Choose a new password for your administrator account.</p>
+
+        @if (error()) {
+          <div class="admin-alert admin-alert--error" role="alert">{{ error() }}</div>
+        }
+
+        <form class="admin-login__form" (ngSubmit)="updatePassword()">
+          <label for="admin-new-password">New password</label>
+          <input
+            id="admin-new-password"
+            name="newPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="newPassword"
+            minlength="8"
+            required
+          />
+          <label for="admin-confirm-password">Confirm new password</label>
+          <input
+            id="admin-confirm-password"
+            name="confirmNewPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="confirmNewPassword"
+            minlength="8"
+            required
+          />
+          <button class="admin-button admin-button--primary" type="submit" [disabled]="updatingPassword()">
+            {{ updatingPassword() ? 'Updating…' : 'Update password' }}
+          </button>
+        </form>
+        <a class="admin-back-link" routerLink="/admin">← Back to admin sign in</a>
+      </section>
     } @else if (!authenticated()) {
       <section class="admin-login" aria-labelledby="admin-login-title">
         <a class="admin-brand" routerLink="/home" aria-label="RRNGO home">
@@ -51,6 +91,14 @@
             Sign in securely
           </button>
         </form>
+        <button
+          class="admin-forgot-link"
+          type="button"
+          [disabled]="sendingReset()"
+          (click)="requestPasswordReset()"
+        >
+          {{ sendingReset() ? 'Sending reset link…' : 'Forgot or reset password?' }}
+        </button>
         <a class="admin-back-link" routerLink="/home">← Back to the website</a>
       </section>
     } @else {

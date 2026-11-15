@@ -38,7 +38,7 @@
     </span>
     <div>
       <p class="cc-info-label">Email us</p>
-      <a href="mailto:hello@example.org" class="cc-info-value">hello@example.org</a>
+      <a [href]="'mailto:' + aboutPage().email" class="cc-info-value">{{ aboutPage().email }}</a>
     </div>
   </div>
   <div class="cc-info-divider" aria-hidden="true"></div>
@@ -48,7 +48,7 @@
     </span>
     <div>
       <p class="cc-info-label">Call us</p>
-      <a href="tel:+910000000000" class="cc-info-value">+91 00000 00000</a>
+      <a [href]="'tel:+91' + aboutPage().phone" class="cc-info-value">+91 {{ aboutPage().phone }}</a>
     </div>
   </div>
   <div class="cc-info-divider" aria-hidden="true"></div>
@@ -58,7 +58,7 @@
     </span>
     <div>
       <p class="cc-info-label">Visit us</p>
-      <p class="cc-info-value">Tamil Nadu, India</p>
+      <p class="cc-info-value">{{ aboutPage().location }}</p>
     </div>
   </div>
   <div class="cc-info-divider" aria-hidden="true"></div>

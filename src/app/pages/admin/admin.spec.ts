@@ -6,13 +6,25 @@ import { adminErrorMessage, Admin } from './admin';
 
 describe('Admin', () => {
   let fixture: ComponentFixture<Admin>;
+  let supabaseMock: {
+    isConfigured: boolean;
+    sendAdminPasswordReset: ReturnType<typeof vi.fn>;
+    updateAdminPassword: ReturnType<typeof vi.fn>;
+    signOut: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
+    supabaseMock = {
+      isConfigured: false,
+      sendAdminPasswordReset: vi.fn().mockResolvedValue(undefined),
+      updateAdminPassword: vi.fn().mockResolvedValue(undefined),
+      signOut: vi.fn().mockResolvedValue(undefined),
+    };
     await TestBed.configureTestingModule({
       imports: [Admin],
       providers: [
         provideRouter([]),
-        { provide: SupabaseService, useValue: { isConfigured: false } },
+        { provide: SupabaseService, useValue: supabaseMock },
       ],
     }).compileComponents();
 
@@ -28,6 +40,30 @@ describe('Admin', () => {
 
   it('explains setup when Supabase has not been configured', () => {
     expect(fixture.nativeElement.textContent).toContain('Admin dashboard setup required');
+  });
+
+  it('sends a reset email to the admin redirect and avoids revealing account existence', async () => {
+    const component = fixture.componentInstance;
+    component.email = ' admin@example.com ';
+
+    await component.requestPasswordReset();
+
+    expect(supabaseMock.sendAdminPasswordReset).toHaveBeenCalledWith(
+      'admin@example.com',
+      `${window.location.origin}/admin?reset-password=true`,
+    );
+    expect(component.notice()).toContain('If an admin account exists');
+  });
+
+  it('does not update a password when the confirmation does not match', async () => {
+    const component = fixture.componentInstance;
+    component.newPassword = 'new-secure-password';
+    component.confirmNewPassword = 'different-password';
+
+    await component.updatePassword();
+
+    expect(component.error()).toContain('passwords do not match');
+    expect(supabaseMock.updateAdminPassword).not.toHaveBeenCalled();
   });
 
   it('limits added founder photos to four total', () => {
@@ -71,12 +107,12 @@ describe('Admin dashboard error reporting', () => {
     expect(adminErrorMessage({})).toContain('Supabase project logs');
   });
 
-  it('explains how to apply the missing Home founder migration', () => {
+  it('explains how to restore the missing Home founder table', () => {
     expect(
       adminErrorMessage({
         code: 'PGRST205',
         message: "Could not find the table 'public.home_founders' in the schema cache",
       }),
-    ).toContain('202611010003_home_founder_section.sql');
+    ).toContain('supabase/new_database_setup.sql');
   });
 });

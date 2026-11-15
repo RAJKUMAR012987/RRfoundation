@@ -30,6 +30,7 @@ export class Home implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly supabase = inject(SupabaseService);
 
+  readonly aboutPage = this.supabase.aboutPage;
   readonly belief = signal<HomeBelief>(DEFAULT_HOME_BELIEF);
   readonly founders: WritableSignal<HomeFounders> = signal(DEFAULT_HOME_FOUNDERS);
   readonly homeVideoUrl = signal<string | null>(null);
@@ -126,7 +127,7 @@ export class Home implements OnInit, OnDestroy {
     } catch (error) {
       if (this.isMissingHomeFoundersTable(error)) {
         console.warn(
-          'The Home founder section is not set up in Supabase. Run supabase/migrations/202611010003_home_founder_section.sql to enable it.',
+          'The Home founder section is not set up in Supabase. Run supabase/new_database_setup.sql to enable it.',
         );
       } else {
         console.error('Unable to load the Home founder section from Supabase.', error);

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
+import { DEFAULT_ABOUT_PAGE, SupabaseService } from '../../core/supabase.service';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -10,7 +12,13 @@ describe('Home', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Home],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: SupabaseService,
+          useValue: { isConfigured: false, aboutPage: signal(DEFAULT_ABOUT_PAGE) },
+        },
+      ],
     })
     .compileComponents();
 
@@ -21,6 +29,11 @@ describe('Home', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('shows the organization founding year', () => {
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Est. 2026');
   });
 
   it('shows the Admin-managed founder message and up to four photos above Our belief', () => {

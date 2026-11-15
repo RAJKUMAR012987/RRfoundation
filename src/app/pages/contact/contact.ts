@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   signal,
 } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { SupabaseService } from '../../core/supabase.service';
 import {
   isValidEmailAddress,
   isValidIndianPhoneNumber,
@@ -20,6 +22,9 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Contact {
+  private readonly supabase = inject(SupabaseService);
+  readonly aboutPage = this.supabase.aboutPage;
+
   /* ── Contact form ── */
   name = '';
   email = '';

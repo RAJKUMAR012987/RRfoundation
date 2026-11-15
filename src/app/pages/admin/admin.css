@@ -127,6 +127,26 @@
   text-decoration: none;
 }
 
+.admin-forgot-link {
+  display: block;
+  margin: 1rem 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.admin-forgot-link:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .admin-loading {
   padding: 3rem 0;
   color: var(--muted);

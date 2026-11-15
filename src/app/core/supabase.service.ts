@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 
@@ -58,6 +58,34 @@ export interface HomeFounders {
   photos: FounderPhoto[];
 }
 
+export interface AboutPage {
+  storyParagraphs: string[];
+  founderName: string;
+  foundedYear: number;
+  location: string;
+  registrationNumber: string;
+  panNumber: string;
+  email: string;
+  phone: string;
+  photoPaths: string[];
+}
+
+export const DEFAULT_ABOUT_PAGE: AboutPage = {
+  storyParagraphs: [
+    'RRNGO was born from a simple, powerful belief: people closest to a challenge should have a meaningful voice in shaping its solutions.',
+    'We began in New Delhi in 2026, working with a small group of volunteers determined to make a difference in their own backyard. What started as informal community meetings grew into structured programmes touching thousands of lives.',
+    'Today, our four programmes — Education, Healthcare, Women Empowerment and Child Hunger — are guided by the communities they serve. Our role is to show up with respect, bring resources, and support the work already happening.',
+  ],
+  founderName: 'Raj Kumar Gupta',
+  foundedYear: 2026,
+  location: 'New Delhi, India',
+  registrationNumber: '748',
+  panNumber: 'AACTR7687Q',
+  email: 'rk.prince87@gmail.com',
+  phone: '8765824343',
+  photoPaths: ['/rr-trust-overview.jpg', '/darpan-registration-certificate-redacted.jpg'],
+};
+
 export const DEFAULT_HOME_FOUNDERS: HomeFounders = {
   message: '',
   name: '',
@@ -97,6 +125,7 @@ export function isMissingStorageObject(error: unknown): boolean {
 
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
+  readonly aboutPage = signal<AboutPage>(DEFAULT_ABOUT_PAGE);
   private readonly platformId = inject(PLATFORM_ID);
   private clientInstance?: SupabaseClient;
 
@@ -132,6 +161,17 @@ export class SupabaseService {
     if (error) throw error;
 
     await this.requireAdminSession();
+  }
+
+  async sendAdminPasswordReset(email: string, redirectTo: string): Promise<void> {
+    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+  }
+
+  async updateAdminPassword(password: string): Promise<void> {
+    await this.requireAdminSession();
+    const { error } = await this.client.auth.updateUser({ password });
+    if (error) throw error;
   }
 
   async restoreAdminSession(): Promise<boolean> {
@@ -186,6 +226,40 @@ export class SupabaseService {
       .single();
     if (error) throw error;
     return data as HomeBelief;
+  }
+
+  async getAboutPage(): Promise<AboutPage> {
+    const { data, error } = await this.client
+      .from('about_page')
+      .select(
+        'story_paragraphs, founder_name, founded_year, location, registration_number, pan_number, contact_email, contact_phone, photo_paths',
+      )
+      .eq('id', 'about')
+      .single();
+    if (error) throw error;
+
+    const record = data as {
+      story_paragraphs: string[];
+      founder_name: string;
+      founded_year: number;
+      location: string;
+      registration_number: string;
+      pan_number: string;
+      contact_email: string;
+      contact_phone: string;
+      photo_paths: string[];
+    };
+    return {
+      storyParagraphs: record.story_paragraphs,
+      founderName: record.founder_name,
+      foundedYear: record.founded_year,
+      location: record.location,
+      registrationNumber: record.registration_number,
+      panNumber: record.pan_number,
+      email: record.contact_email,
+      phone: record.contact_phone,
+      photoPaths: record.photo_paths,
+    };
   }
 
   async getHomeFounders(): Promise<HomeFounders> {

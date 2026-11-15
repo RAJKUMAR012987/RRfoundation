@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
+import { DEFAULT_ABOUT_PAGE, SupabaseService } from '../../core/supabase.service';
 import { Contact } from './contact';
 
 describe('Contact', () => {
@@ -10,7 +12,13 @@ describe('Contact', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Contact],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: SupabaseService,
+          useValue: { isConfigured: false, aboutPage: signal(DEFAULT_ABOUT_PAGE) },
+        },
+      ],
     })
     .compileComponents();
 

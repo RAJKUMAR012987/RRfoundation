@@ -9,32 +9,28 @@ storage. Only captured payments verified by the server are shown.
 1. Set `supabaseUrl` and the Supabase publishable (formerly anon) key in
    `src/environments/environment.ts`. The publishable key is public; database policies must stay
    enabled.
-2. Run `migrations/202610300001_admin_dashboard.sql` in the Supabase SQL editor.
-3. Run `migrations/202610310001_home_belief.sql` to enable editing the Home page belief section.
-4. Run `migrations/202611010001_feature_home_video.sql` to enable choosing one published video for
-   the Home hero.
-5. Run `migrations/202611010002_import_bucket_videos.sql` to let admins find and import videos
-   already stored in the `public-media` bucket.
-6. Run `migrations/202611010003_home_founder_section.sql` to enable the Home founder message and
-   photo gallery.
-7. Create an administrator user in Supabase Auth. Then authorize the account in the SQL editor:
+2. For a new Supabase project, run `new_database_setup.sql` once in the SQL Editor. Do not rerun
+   this full setup script on an existing database.
+3. Create the administrator account in Supabase Authentication, then run `authorize-admin.sql` in
+   the SQL Editor to allow that email to use the dashboard. Set the password in Supabase Auth; never
+   store it in this repository.
+4. Disable public sign-ups in Supabase Auth. Create administrator accounts directly in Supabase.
+5. To support password resets, add your site URL and
+   `https://<your-site-domain>/admin?reset-password=true` to the Supabase project's allowed
+   redirect URLs. For local development, also allow
+   `http://localhost:4200/admin?reset-password=true`. Admins can request a reset from the `/admin`
+   sign-in screen; the new password must be at least 8 characters.
 
-   ```sql
-   insert into public.admin_emails (email)
-   values (lower('admin@example.com'));
-   ```
-
-7. Disable public sign-ups in Supabase Auth. Create administrator accounts directly in Supabase.
-
-The admin email allowlist is empty by default, so no account can access administrative data until
-an email is added.
-
-After applying the migrations, an authorized administrator can edit the Home page's **Our belief**
+After setting up the database, an authorized administrator can edit the Home page's **Our belief**
 eyebrow, heading, description, and approach link at `/admin`. The published Home page reads this
 content from Supabase; the current copy remains as a fallback if the public content request fails.
 The **Founder message and photos** panel manages the founder's name, message, and up to four photos.
 The photos appear together in one row above the Home page's Our belief section. Uploaded photos use
 the private `public-media` bucket and are served through signed URLs.
+
+The database setup script seeds the About page story, organization details, and two photo paths. The referenced
+photo files are bundled under `public/`; the registration-certificate image has personal PAN,
+date-of-birth, and street-address details redacted before publication.
 
 ## 2. Configure server-only secrets
 
@@ -105,7 +101,7 @@ payments are upserted by payment ID. The Angular SSR server also has an `/api/pa
 endpoint if you prefer to host that server publicly; configure the Razorpay URL to that endpoint
 and set `RAZORPAY_WEBHOOK_SECRET` in the SSR server environment instead, not both.
 
-The admin dashboard reads payment records from `donation_payments`; after the migration is applied
+The admin dashboard reads payment records from `donation_payments`; after the database is set up
 and either verification path writes a captured payment, sign in at `/admin` and use **Refresh**.
 The dashboard stores amount in paise, payment/order IDs, status, payment method, cause, timestamp,
 and donor email; it does not store PAN or phone numbers.

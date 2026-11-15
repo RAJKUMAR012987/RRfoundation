@@ -1,6 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+} from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { SupabaseService } from '../../core/supabase.service';
 
 @Component({
   selector: 'app-about',
@@ -10,4 +15,6 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class About {
+  private readonly supabase = inject(SupabaseService);
+  readonly page = this.supabase.aboutPage;
 }

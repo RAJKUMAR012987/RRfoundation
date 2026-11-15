@@ -27,10 +27,10 @@
 ═══════════════════════════════════════════════ -->
 <div class="ab-facts" aria-label="About RRNGO">
   <div class="ab-fact">
-    <strong>2019</strong><span>Founded</span>
+    <strong>{{ page().foundedYear }}</strong><span>Founded</span>
   </div>
   <div class="ab-fact">
-    <strong>Tamil Nadu</strong><span>Based in India</span>
+    <strong>{{ page().location }}</strong><span>Address</span>
   </div>
   <div class="ab-fact">
     <strong>4 Causes</strong><span>Education, Health, Women, Hunger</span>
@@ -47,32 +47,32 @@
   <div class="ab-story__copy">
     <span class="ab-eyebrow">How we began</span>
     <h2 id="story-title">Start with people.<br/>Build from there.</h2>
-    <p>
-      RRNGO was born from a simple, powerful belief: people closest to a challenge
-      should have a meaningful voice in shaping its solutions.
-    </p>
-    <p>
-      We began in Tamil Nadu in 2019, working with a small group of volunteers determined
-      to make a difference in their own backyard. What started as informal community
-      meetings grew into structured programmes touching thousands of lives.
-    </p>
-    <p>
-      Today, our four programmes — Education, Healthcare, Women Empowerment and Child
-      Hunger — are guided by the communities they serve. Our role is to show up with
-      respect, bring resources, and support the work already happening.
-    </p>
+    @for (paragraph of page().storyParagraphs; track paragraph) {
+      <p>{{ paragraph }}</p>
+    }
     <a class="ab-text-link" routerLink="/services">
       See how we work
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
     </a>
   </div>
   <div class="ab-story__visual">
-    <div class="ab-story__img-wrap">
-      <img
-        ngSrc="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1300&q=85"
-        width="1300" height="1000" loading="lazy"
-        alt="People working side by side at a community event"
-      />
+    <div class="ab-story__photos">
+      @for (photo of page().photoPaths; track photo; let index = $index) {
+        <figure>
+          <img
+            [src]="photo"
+            [alt]="
+              index === 0
+                ? 'RR Trust and Foundation overview'
+                : 'NITI Aayog DARPAN registration certificate with personal details redacted'
+            "
+            loading="lazy"
+          />
+          <figcaption>
+            {{ index === 0 ? 'RR Trust & Foundation' : 'NITI Aayog DARPAN registration' }}
+          </figcaption>
+        </figure>
+      }
     </div>
     <div class="ab-story__badge">
       <span aria-hidden="true">🤝</span>
@@ -97,7 +97,7 @@
       </div>
       <div class="ab-founder__org-info">
         <strong>RR Trust &amp; Foundation</strong>
-        <span>Est. 2019 · Tamil Nadu, India</span>
+        <span>Est. {{ page().foundedYear }} · {{ page().location }}</span>
         <span>Registered NGO · 80G Certified</span>
       </div>
     </div>
@@ -128,9 +128,8 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           </div>
           <div>
-            <strong>[Founder's Name]</strong>
+            <strong>{{ page().founderName }}</strong>
             <span>Founder &amp; Trustee, RRNGO</span>
-            <span class="ab-founder__note">Replace with the founder's approved name and photo before publishing.</span>
           </div>
         </footer>
       </div>
@@ -202,6 +201,24 @@
           Independent audit
         </div>
       </div>
+      <dl class="ab-trust__details">
+        <div>
+          <dt>Registration No.</dt>
+          <dd>{{ page().registrationNumber }}</dd>
+        </div>
+        <div>
+          <dt>PAN</dt>
+          <dd>{{ page().panNumber }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a [href]="'mailto:' + page().email">{{ page().email }}</a></dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd><a [href]="'tel:+91' + page().phone">+91 {{ page().phone }}</a></dd>
+        </div>
+      </dl>
     </div>
     <div class="ab-trust__stats">
       <div class="ab-trust__stat">

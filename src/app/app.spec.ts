@@ -1,13 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { DEFAULT_ABOUT_PAGE, SupabaseService } from './core/supabase.service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: SupabaseService,
+          useValue: { isConfigured: false, aboutPage: signal(DEFAULT_ABOUT_PAGE) },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -20,16 +28,19 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('#main-navigation a')).toHaveLength(5);
     expect(compiled.querySelector('.site-header .header-brand .brand-logo')).not.toBeNull();
+    const legalDetails = compiled.querySelector('.header-legal-details');
+    expect(legalDetails?.querySelector('.header-reg-number')?.textContent).toContain('748');
+    expect(legalDetails?.querySelector('.header-pan')?.textContent).toContain('AACTR7687Q');
     const utilityBar = compiled.querySelector<HTMLElement>('.utility-bar');
-    expect(utilityBar?.textContent).toContain('hello@example.org');
-    expect(utilityBar?.textContent).toContain('+91 00000 00000');
-    expect(compiled.querySelector('.header-pan')?.textContent).toContain('PAN-ABCD-1234');
-    expect(compiled.querySelector('.header-reg-number')?.textContent).toContain('REG-ABCD-1234');
+    expect(utilityBar?.textContent).toContain('rk.prince87@gmail.com');
+    expect(utilityBar?.textContent).toContain('+91 8765824343');
+    expect(compiled.querySelector('.header-pan')?.textContent).toContain('AACTR7687Q');
+    expect(compiled.querySelector('.header-reg-number')?.textContent).toContain('748');
     expect(compiled.querySelector('.sf-col--brand .sf-reg-details')).toBeNull();
     expect(utilityBar?.querySelector('a[href*="facebook.com"]')).not.toBeNull();
     expect(utilityBar?.querySelector('a[href*="instagram.com"]')).not.toBeNull();
     expect(utilityBar?.textContent).toContain('Volunteer');
-    expect(utilityBar?.textContent).toContain('Sample contact details and social links');
+    expect(utilityBar?.textContent).toContain('Social media links need updating');
     expect(compiled.querySelector('.site-header .header-cta')?.textContent).toContain('Donate now');
     expect(compiled.querySelector('.site-header .header-cta')?.getAttribute('href')).toBe('/donate');
     expect(compiled.querySelector('.legal-strip')).toBeNull();
@@ -38,9 +49,9 @@ describe('App', () => {
       ['home', 'Change grows'],
       ['about', 'Progress belongs'],
       ['services', 'Care that starts'],
-      ['gallery', 'A shared effort'],
+      ['gallery', 'Projects shaped'],
       ['contact', 'Good things begin'],
-      ['donate', 'Every act of support'],
+      ['donate', 'Your generosity'],
     ]) {
       await router.navigateByUrl(`/${path}`);
       fixture.detectChanges();
@@ -70,6 +81,22 @@ describe('App', () => {
     fixture.detectChanges();
     expect(menuButton?.getAttribute('aria-expanded')).toBe('false');
     expect(navigation?.classList.contains('is-open')).toBe(false);
+  });
+
+  it('should scroll to the top after navigating to another page', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    scrollTo.mockClear();
+
+    await router.navigateByUrl('/about');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 
   it('should show donation details 10 seconds after entering the home page', async () => {

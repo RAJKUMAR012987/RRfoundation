@@ -14,7 +14,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   DEFAULT_HOME_BELIEF,
   DEFAULT_HOME_FOUNDERS,
@@ -37,7 +37,7 @@ export function adminErrorMessage(error: unknown): string {
       typeof details['message'] === 'string' &&
       details['message'].includes('home_founders')
     ) {
-      return 'The Home founder table is missing in Supabase. Run supabase/migrations/202611010003_home_founder_section.sql in the Supabase SQL Editor, then refresh this dashboard.';
+      return 'The Home founder table is missing in Supabase. Run supabase/new_database_setup.sql in the Supabase SQL Editor, then refresh this dashboard.';
     }
     const message = stringValue(details['message']) ??
       stringValue(details['error_description']) ??
@@ -67,10 +67,15 @@ function stringValue(value: unknown): string | undefined {
 export class Admin implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly supabase = inject(SupabaseService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly configured = this.supabase.isConfigured;
   readonly authenticated = signal(false);
+  readonly passwordResetMode = signal(false);
   readonly loading = signal(true);
+  readonly sendingReset = signal(false);
+  readonly updatingPassword = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
@@ -91,6 +96,8 @@ export class Admin implements OnInit {
 
   email = '';
   password = '';
+  newPassword = '';
+  confirmNewPassword = '';
   title = '';
   description = '';
   quote = '';
@@ -117,7 +124,12 @@ export class Admin implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
 
     try {
-      if (await this.supabase.restoreAdminSession()) {
+      if (this.route.snapshot.queryParamMap.get('reset-password') === 'true') {
+        this.passwordResetMode.set(true);
+        if (!(await this.supabase.restoreAdminSession())) {
+          this.error.set('This password reset link is invalid or expired. Request a new link.');
+        }
+      } else if (await this.supabase.restoreAdminSession()) {
         this.authenticated.set(true);
         await this.loadDashboard();
       }
@@ -141,6 +153,59 @@ export class Admin implements OnInit {
       this.error.set(this.errorMessage(error));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async requestPasswordReset(): Promise<void> {
+    this.error.set('');
+    this.notice.set('');
+    const email = this.email.trim();
+    if (!email) {
+      this.error.set('Enter your administrator email address first.');
+      return;
+    }
+
+    this.sendingReset.set(true);
+    try {
+      await this.supabase.sendAdminPasswordReset(
+        email,
+        `${window.location.origin}/admin?reset-password=true`,
+      );
+      this.notice.set(
+        'If an admin account exists for that email, a password reset link has been sent.',
+      );
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    } finally {
+      this.sendingReset.set(false);
+    }
+  }
+
+  async updatePassword(): Promise<void> {
+    this.error.set('');
+    this.notice.set('');
+    if (this.newPassword.length < 8) {
+      this.error.set('Choose a password with at least 8 characters.');
+      return;
+    }
+    if (this.newPassword !== this.confirmNewPassword) {
+      this.error.set('The passwords do not match.');
+      return;
+    }
+
+    this.updatingPassword.set(true);
+    try {
+      await this.supabase.updateAdminPassword(this.newPassword);
+      await this.supabase.signOut();
+      this.passwordResetMode.set(false);
+      this.newPassword = '';
+      this.confirmNewPassword = '';
+      await this.router.navigate(['/admin'], { replaceUrl: true });
+      this.notice.set('Your password has been updated. Sign in with your new password.');
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    } finally {
+      this.updatingPassword.set(false);
     }
   }
 
