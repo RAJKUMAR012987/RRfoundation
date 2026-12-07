@@ -43,6 +43,29 @@ describe('Donate', () => {
     expect(page.querySelector('form, button')).toBeNull();
   });
 
+  it('renders donation details loaded from the database', () => {
+    const component = fixture.componentInstance;
+    component.donationDetails.set({
+      bankName: 'Example Bank',
+      accountName: 'Example Foundation',
+      accountNumber: '1234567890',
+      ifsc: 'EXAM0001234',
+      upiId: 'example@bank',
+      qrPath: '/custom-donation-qr.jpeg',
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.donation-card__qr')?.getAttribute('src')).toBe(
+      '/custom-donation-qr.jpeg',
+    );
+    expect(page.querySelector('.donation-details')?.textContent).toContain('Example Bank');
+    expect(page.querySelector('.donation-details')?.textContent).toContain('Example Foundation');
+    expect(page.querySelector('.donation-details')?.textContent).toContain('1234567890');
+    expect(page.querySelector('.donation-details')?.textContent).toContain('EXAM0001234');
+    expect(page.querySelector('.donation-details')?.textContent).toContain('example@bank');
+  });
+
   it('shows the Admin-managed founder message and photos', () => {
     const component = fixture.componentInstance;
     component.founders.set({

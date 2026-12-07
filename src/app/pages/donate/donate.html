@@ -32,7 +32,7 @@
 
     <img
       class="donation-card__qr"
-      src="/rr-trust-donation-qr.jpeg"
+      [src]="donationDetails().qrPath"
       alt="IndusInd Bank RR Trust Foundation UPI payment QR code"
       width="480"
       height="640"
@@ -41,24 +41,24 @@
     <div class="donation-details" aria-label="Bank account details">
       <p class="donation-details__upi">
         <span>UPI ID</span>
-        <strong>pos.5394882@indus</strong>
+        <strong>{{ donationDetails().upiId }}</strong>
       </p>
       <dl>
         <div>
           <dt>Bank</dt>
-          <dd>IndusInd Bank</dd>
+          <dd>{{ donationDetails().bankName }}</dd>
         </div>
         <div>
           <dt>Account name</dt>
-          <dd>R R Trust Foundation</dd>
+          <dd>{{ donationDetails().accountName }}</dd>
         </div>
         <div>
           <dt>Account number</dt>
-          <dd>201039181810</dd>
+          <dd>{{ donationDetails().accountNumber }}</dd>
         </div>
         <div>
           <dt>IFSC</dt>
-          <dd>INDB0001621</dd>
+          <dd>{{ donationDetails().ifsc }}</dd>
         </div>
       </dl>
     </div>

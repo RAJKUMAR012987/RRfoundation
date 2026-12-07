@@ -702,30 +702,39 @@ textarea:focus-visible {
   }
 
   .header-donate-group {
-    top: 0.05rem;
-    right: 5.125rem;
-    align-items: stretch;
+    position: static;
   }
 
   .header-pan {
+    position: absolute;
+    top: 2.35rem;
+    left: 0.5rem;
     height: 2.1rem;
     min-height: 2.1rem;
-    padding: 0.25rem 0.4rem;
+    width: 5.75rem;
+    gap: 0.1rem;
+    padding: 0.15rem 0.1rem;
     font-size: 0.64rem;
   }
 
   .header-pan span {
-    font-size: 0.5rem;
+    font-size: 0.42rem;
   }
 
   .header-pan strong {
-    font-size: 0.66rem;
+    font-size: 0.54rem;
   }
 
   .header-cta {
+    position: absolute;
+    top: 2.35rem;
+    left: 50%;
+    width: 6.5rem;
+    margin-left: -3.25rem;
     height: 2.1rem;
     min-height: 2.1rem;
-    padding: 0.35rem 0.6rem;
+    gap: 0.3rem;
+    padding: 0.25rem;
     border-width: 1.5px;
     border-radius: 0.45rem;
     font-size: 0.66rem;
@@ -740,14 +749,17 @@ textarea:focus-visible {
 
   .menu-toggle {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    min-height: 2.25rem;
-    gap: 0.35rem;
-    padding: 0.35rem 0.5rem;
+    top: 2.35rem;
+    right: 0.5rem;
+    width: 3.75rem;
+    height: 2.1rem;
+    min-height: 2.1rem;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.25rem;
     border-color: #dce3dd;
     background: #fff;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     box-shadow: 0 1px 4px rgba(20, 40, 28, 0.06);
   }
 

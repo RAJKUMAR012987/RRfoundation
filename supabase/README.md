@@ -11,6 +11,8 @@ storage. Only captured payments verified by the server are shown.
    enabled.
 2. For a new Supabase project, run `new_database_setup.sql` once in the SQL Editor. Do not rerun
    this full setup script on an existing database.
+   For an existing project, run `migrate-donation-details.sql` to add or refresh the public donation
+   account record without rerunning the full setup.
 3. Create the administrator account in Supabase Authentication, then run `authorize-admin.sql` in
    the SQL Editor to allow that email to use the dashboard. Set the password in Supabase Auth; never
    store it in this repository.
@@ -28,7 +30,8 @@ The **Founder message and photos** panel manages the founder's name, message, an
 The photos appear together in one row above the Home page's Our belief section. Uploaded photos use
 the private `public-media` bucket and are served through signed URLs.
 
-The database setup script seeds the About page story, organization details, and two photo paths. The referenced
+The database setup script seeds the About page story, organization details, donation QR path and
+IndusInd Bank account details, and two About-page photo paths. The QR image and referenced About
 photo files are bundled under `public/`; the registration-certificate image has personal PAN,
 date-of-birth, and street-address details redacted before publication.
 

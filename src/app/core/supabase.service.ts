@@ -39,6 +39,24 @@ export interface DonationPayment {
   paid_at: string;
 }
 
+export interface DonationDetails {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  ifsc: string;
+  upiId: string;
+  qrPath: string;
+}
+
+export const DEFAULT_DONATION_DETAILS: DonationDetails = {
+  bankName: 'IndusInd Bank',
+  accountName: 'R R Trust Foundation',
+  accountNumber: '201039181810',
+  ifsc: 'INDB0001621',
+  upiId: 'pos.5394882@indus',
+  qrPath: '/rr-trust-donation-qr.jpeg',
+};
+
 export interface HomeBelief {
   eyebrow: string;
   heading: string;
@@ -259,6 +277,24 @@ export class SupabaseService {
       email: record.contact_email,
       phone: record.contact_phone,
       photoPaths: record.photo_paths,
+    };
+  }
+
+  async getDonationDetails(): Promise<DonationDetails> {
+    const { data, error } = await this.client
+      .from('donation_details')
+      .select('bank_name, account_name, account_number, ifsc, upi_id, qr_path')
+      .eq('id', 'donate')
+      .single();
+    if (error) throw error;
+
+    return {
+      bankName: data.bank_name,
+      accountName: data.account_name,
+      accountNumber: data.account_number,
+      ifsc: data.ifsc,
+      upiId: data.upi_id,
+      qrPath: data.qr_path,
     };
   }
 
