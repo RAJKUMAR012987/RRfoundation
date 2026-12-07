@@ -69,6 +69,12 @@ export class App implements OnDestroy {
     this.donationDetailsOpen.set(false);
   }
 
+  navigateToDonations(event: MouseEvent): void {
+    event.preventDefault();
+    void this.router.navigateByUrl('/donate');
+    this.closeDonationDetails();
+  }
+
   private updateDonationPopup(url: string): void {
     this.clearPopupTimer();
     if (!this.isHomePageUrl(url)) {

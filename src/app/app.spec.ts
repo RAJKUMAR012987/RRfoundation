@@ -123,13 +123,34 @@ describe('App', () => {
     expect(dialog?.getAttribute('aria-labelledby')).toBe('donation-dialog-title');
     expect(dialog?.textContent).toContain('Together, we can build a brighter tomorrow.');
     expect(dialog?.querySelector('.donation-dialog-image img')).not.toBeNull();
-    expect(dialog?.querySelector('a[routerLink="/donate"]')?.textContent).toContain('Donate now');
+    expect(dialog?.querySelector('.dialog-donate')?.textContent).toContain('Donate now');
     expect(dialog?.querySelector('.demo-payment')).toBeNull();
 
     dialog?.querySelector<HTMLButtonElement>('.dialog-close')?.click();
     fixture.detectChanges();
     expect(compiled.querySelector('[role="dialog"]')).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('should navigate to the donate page when the donation popup CTA is clicked', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await router.navigateByUrl('/home');
+    const app = fixture.componentInstance;
+    app.openDonationDetails();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const donateLink = compiled.querySelector<HTMLAnchorElement>('.dialog-donate');
+    donateLink?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/donate');
+    expect(compiled.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it('should not show donation details outside the home page', async () => {

@@ -1,62 +1,62 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-
+import { signal } from '@angular/core';
+import { DEFAULT_ABOUT_PAGE, SupabaseService } from '../../core/supabase.service';
 import { Donate } from './donate';
 
 describe('Donate', () => {
-  let component: Donate;
   let fixture: ComponentFixture<Donate>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Donate],
-      providers: [provideRouter([])],
-    })
-    .compileComponents();
+      providers: [
+        {
+          provide: SupabaseService,
+          useValue: {
+            isConfigured: false,
+            aboutPage: signal(DEFAULT_ABOUT_PAGE),
+          },
+        },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Donate);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('validates optional donor email and phone details', () => {
-    component.donorEmail = 'invalid-email';
-    expect(component.isDonorDetailsValid).toBe(false);
-
-    component.donorEmail = 'donor@example.com';
-    component.donorPhone = '987654321';
-    expect(component.isDonorDetailsValid).toBe(false);
-
-    component.donorPhone = '9876543210';
-    expect(component.isDonorDetailsValid).toBe(true);
-  });
-
-  it('keeps only the first ten digits in the phone field', () => {
-    component.updateDonorPhone('+91 98765a43210');
-    expect(component.donorPhone).toBe('9876543210');
-  });
-
-  it('should show online donations as coming soon without collecting payment details', () => {
-    const page = fixture.nativeElement as HTMLElement;
-
-    expect(page.textContent).toContain('Online donations are coming soon.');
-    expect(page.querySelector('.payment-status')).toBeNull();
-    expect(page.querySelector('input, form')).toBeNull();
-  });
-
-  it('should show the non-payment demo scan only on the donation page', () => {
-    const page = fixture.nativeElement as HTMLElement;
-
-    expect(page.querySelector('.demo-payment')).not.toBeNull();
-    expect(page.textContent).toContain('Not a payment QR and cannot be scanned.');
-
-    const demoCode = page.querySelector('.demo-code-value')?.textContent;
-    page.querySelector<HTMLButtonElement>('.demo-code-refresh')?.click();
     fixture.detectChanges();
-    expect(page.querySelector('.demo-code-value')?.textContent).not.toBe(demoCode);
+  });
+
+  it('shows only the donation QR code and bank details', () => {
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelectorAll('main section')).toHaveLength(1);
+    expect(page.querySelector('h1')?.textContent).toContain('Scan to donate');
+    expect(page.querySelector('.donation-card__qr')?.getAttribute('src')).toBe(
+      '/rr-trust-donation-qr.jpeg',
+    );
+    expect(page.querySelector('.donation-details__upi')?.textContent).toContain(
+      'pos.5394882@indus',
+    );
+    expect(page.querySelector('.donation-details')?.textContent).toContain(
+      'R R Trust Foundation',
+    );
+    expect(page.querySelector('.donation-details')?.textContent).toContain('201039181810');
+    expect(page.querySelector('.donation-details')?.textContent).toContain('INDB0001621');
+    expect(page.querySelector('form, button')).toBeNull();
+  });
+
+  it('shows the Admin-managed founder message and photos', () => {
+    const component = fixture.componentInstance;
+    component.founders.set({
+      message: 'We listen and grow together.',
+      name: 'A. Founder',
+      photos: [{ path: 'founder.jpg', url: '/founder.jpg' }],
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const founderSection = page.querySelector('.donation-founder');
+    expect(founderSection?.textContent).toContain('We listen and grow together.');
+    expect(founderSection?.textContent).toContain('A. Founder');
+    expect(founderSection?.querySelector('img')?.getAttribute('src')).toBe('/founder.jpg');
+    expect(founderSection?.querySelector('img')?.getAttribute('alt')).toBe('Photo of A. Founder');
   });
 });
