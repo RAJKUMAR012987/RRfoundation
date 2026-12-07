@@ -51,7 +51,7 @@ describe('App', () => {
       ['services', 'Care that starts'],
       ['gallery', 'Projects shaped'],
       ['contact', 'Good things begin'],
-      ['donate', 'Your generosity'],
+      ['donate', 'Scan to donate'],
     ]) {
       await router.navigateByUrl(`/${path}`);
       fixture.detectChanges();

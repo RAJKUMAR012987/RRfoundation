@@ -27,7 +27,7 @@ describe('Donate', () => {
   it('shows only the donation QR code and bank details', () => {
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelectorAll('main section')).toHaveLength(1);
+    expect(page.querySelectorAll('.donation-page > section')).toHaveLength(1);
     expect(page.querySelector('h1')?.textContent).toContain('Scan to donate');
     expect(page.querySelector('.donation-card__qr')?.getAttribute('src')).toBe(
       '/rr-trust-donation-qr.jpeg',

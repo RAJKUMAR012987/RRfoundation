@@ -795,6 +795,11 @@ a.cc-info-value:hover { color: #ffcf36; }
     grid-template-columns: 1fr;
   }
 
+  .cc-info-item {
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+
   .cc-form { padding: 1.25rem; }
   .cc-form-panel__head { padding: 1.25rem; }
 
