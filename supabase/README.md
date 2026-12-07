@@ -44,15 +44,23 @@ service role key or Razorpay secrets in Angular source, browser environment file
 - `RAZORPAY_KEY_ID`
 - `RAZORPAY_KEY_SECRET`
 - `RAZORPAY_WEBHOOK_SECRET`
+- `RESEND_API_KEY`
+- `CONTACT_EMAIL_FROM`
 
 Set the public Razorpay Key ID in `razorpayKeyId` in
 `src/environments/environment.ts`. Use the same Key ID in the server `.env` as `RAZORPAY_KEY_ID`.
 The key ID is public and is used by Razorpay Checkout in the browser; `RAZORPAY_KEY_SECRET`,
 `RAZORPAY_WEBHOOK_SECRET`, and `SUPABASE_SERVICE_ROLE_KEY` must remain server-only.
 
+Contact form messages and newsletter subscription requests are sent by the SSR server using
+Resend, to `rk.16@rrtfound.com`. Set `RESEND_API_KEY` and `CONTACT_EMAIL_FROM` in the server
+environment; `CONTACT_EMAIL_FROM` must be a sender address verified with Resend. Never put the
+Resend API key in Angular environment files or browser code. Contact details and the subscriber's
+email are included in each notification, and replies use the submitter's email address.
+
 The Angular application uses the Supabase URL, publishable key, and Razorpay Key ID from
 `environment.ts`; server routes use the environment variables above. Run the built SSR server
-(not a static-only hosting target) so the payment API routes are available.
+(not a static-only hosting target) so the payment and contact API routes are available.
 
 If using the Supabase Edge Functions under `supabase/functions` instead of the local SSR API,
 set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as Supabase function secrets, and deploy both

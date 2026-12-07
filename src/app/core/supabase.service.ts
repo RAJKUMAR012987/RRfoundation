@@ -81,7 +81,7 @@ export const DEFAULT_ABOUT_PAGE: AboutPage = {
   location: 'New Delhi, India',
   registrationNumber: '748',
   panNumber: 'AACTR7687Q',
-  email: 'rk.prince87@gmail.com',
+  email: 'rk.16@rrtfound.com',
   phone: '8765824343',
   photoPaths: ['/rr-trust-overview.jpg', '/darpan-registration-certificate-redacted.jpg'],
 };

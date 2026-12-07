@@ -372,7 +372,7 @@ values (
   'New Delhi, India',
   '748',
   'AACTR7687Q',
-  'rk.prince87@gmail.com',
+  'rk.16@rrtfound.com',
   '8765824343',
   array['/rr-trust-overview.jpg', '/darpan-registration-certificate-redacted.jpg']
 )

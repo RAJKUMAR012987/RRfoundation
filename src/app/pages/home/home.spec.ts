@@ -36,6 +36,38 @@ describe('Home', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Est. 2026');
   });
 
+  it('shows both supplied team photos beside the published Home video', () => {
+    component.homeVideoUrl.set('https://media.example.org/community.mp4');
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const photos = page.querySelectorAll('.hh-hero__photos img');
+    const video = page.querySelector<HTMLVideoElement>('.hh-hero__video video');
+
+    expect(photos).toHaveLength(2);
+    expect(page.querySelector('.hh-hero__content .hh-hero__photos')).not.toBeNull();
+    expect(page.querySelector('.hh-hero__video')?.parentElement).toBe(
+      page.querySelector('.hh-hero__body'),
+    );
+    expect(photos[0].getAttribute('src')).toContain('home-founder-chairman.jpeg');
+    expect(photos[1].getAttribute('src')).toContain('home-senior-coordinator.jpeg');
+    expect(video?.getAttribute('src')).toBe('https://media.example.org/community.mp4');
+    expect(video?.autoplay).toBe(true);
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+  });
+
+  it('starts the Home video muted when media data is ready', () => {
+    const video = document.createElement('video');
+    const play = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(video, 'play', { value: play });
+
+    component.startHomeVideo(video);
+
+    expect(video.muted).toBe(true);
+    expect(play).toHaveBeenCalledOnce();
+  });
+
   it('shows the Admin-managed founder message and up to four photos above Our belief', () => {
     component.founders.set({
       message: 'We listen and grow together.',

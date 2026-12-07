@@ -22,6 +22,13 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 const allowedDonationCategories = new Set(['education', 'health', 'women', 'hunger']);
+const contactEmailDestination = 'rk.16@rrtfound.com';
+const contactSubjects: Record<string, string> = {
+  general: 'General enquiry',
+  volunteer: 'Volunteering',
+  partner: 'Partnership',
+  donate: 'Donation',
+};
 
 interface RazorpayPayment {
   id?: unknown;
@@ -59,6 +66,107 @@ function hasSupabaseAdminConfig(): boolean {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
+
+function isValidEmail(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+  );
+}
+
+app.post('/api/contact', express.json({ limit: '10kb' }), async (req, res) => {
+  const body: unknown = req.body;
+  if (!isRecord(body)) {
+    res.status(400).json({ error: 'Invalid contact request.' });
+    return;
+  }
+
+  const email = body['email'];
+  let subject: string;
+  let text: string;
+
+  if (body['type'] === 'contact') {
+    const name = body['name'];
+    const phone = body['phone'];
+    const subjectKey = body['subject'];
+    const message = body['message'];
+
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      name.trim().length > 120 ||
+      !isValidEmail(email) ||
+      (typeof phone !== 'string' || (phone !== '' && !/^\d{10}$/.test(phone))) ||
+      typeof subjectKey !== 'string' ||
+      !Object.hasOwn(contactSubjects, subjectKey) ||
+      typeof message !== 'string' ||
+      !message.trim() ||
+      message.trim().length > 5000
+    ) {
+      res.status(400).json({ error: 'Check the contact details and try again.' });
+      return;
+    }
+
+    subject = `[RR Trust Website] ${contactSubjects[subjectKey]}`;
+    text = [
+      'New contact form submission',
+      '',
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      `Phone: ${phone || 'Not provided'}`,
+      `Topic: ${contactSubjects[subjectKey]}`,
+      '',
+      'Message:',
+      message.trim(),
+    ].join('\n');
+  } else if (body['type'] === 'subscribe' && isValidEmail(email)) {
+    subject = '[RR Trust Website] New subscription request';
+    text = [
+      'New newsletter subscription request',
+      '',
+      `Email: ${email.trim()}`,
+      `Received: ${new Date().toISOString()}`,
+    ].join('\n');
+  } else {
+    res.status(400).json({ error: 'Check the email address and try again.' });
+    return;
+  }
+
+  const apiKey = process.env['RESEND_API_KEY'];
+  const sender = process.env['CONTACT_EMAIL_FROM'];
+  if (!apiKey || !sender) {
+    res.status(503).json({
+      error: 'Email notifications are not configured on the server. Please email rk.16@rrtfound.com directly.',
+    });
+    return;
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: sender,
+      to: [contactEmailDestination],
+      reply_to: email,
+      subject,
+      text,
+    }),
+  });
+
+  if (!response.ok) {
+    console.error('Resend failed to deliver a contact notification.', response.status);
+    res.status(502).json({
+      error: 'Email delivery failed. Please email rk.16@rrtfound.com directly.',
+    });
+    return;
+  }
+
+  res.status(202).json({ sent: true });
+});
 
 async function saveVerifiedPayment(payment: RazorpayPayment): Promise<void> {
   if (
@@ -268,7 +376,7 @@ app.post('/api/payments/webhook', express.raw({ type: 'application/json', limit:
 });
 
 const apiErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  console.error('Payment API request failed.', error instanceof Error ? error.message : 'Unknown error');
+  console.error('API request failed.', error instanceof Error ? error.message : 'Unknown error');
   res.status(500).json({ error: 'The payment request could not be completed. Please try again.' });
 };
 app.use('/api', apiErrorHandler);

@@ -112,6 +112,13 @@ export class Home implements OnInit, OnDestroy {
     }
   }
 
+  startHomeVideo(video: HTMLVideoElement): void {
+    video.muted = true;
+    void video.play().catch((error: unknown) => {
+      console.error('Unable to start the published Home video.', error);
+    });
+  }
+
   private async refreshFounders(): Promise<void> {
     if (
       !isPlatformBrowser(this.platformId) ||

@@ -212,7 +212,8 @@
         @if (formState() === 'error') {
           <p class="cc-error-msg" role="alert">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Something went wrong. Please try again.
+            We couldn't send your message. Please try again or email
+            <a [href]="'mailto:' + aboutPage().email">{{ aboutPage().email }}</a>.
           </p>
         }
 
@@ -343,8 +344,8 @@
       @if (subState() === 'success') {
         <div class="cc-sub-success" role="alert">
           <span class="cc-sub-success__icon" aria-hidden="true">🎉</span>
-          <h3>You're subscribed!</h3>
-          <p>Thank you for joining our community. Look out for our next update in your inbox.</p>
+          <h3>Request received!</h3>
+          <p>Thank you for your interest. Our team has received your subscription request.</p>
         </div>
       } @else {
         <form class="cc-sub-form" (ngSubmit)="subscribe()" novalidate>
@@ -371,6 +372,13 @@
               <small class="cc-field-error">Enter a valid email address.</small>
             }
           </div>
+
+          @if (subState() === 'error') {
+            <p class="cc-error-msg" role="alert">
+              We couldn't send your request. Please try again or email
+              <a [href]="'mailto:' + aboutPage().email">{{ aboutPage().email }}</a>.
+            </p>
+          }
 
           <button
             class="cc-submit-btn cc-submit-btn--full"

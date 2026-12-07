@@ -10,7 +10,12 @@ alter table public.about_page
 update public.about_page
 set registration_number = coalesce(nullif(trim(registration_number), ''), '748'),
     pan_number = coalesce(nullif(trim(pan_number), ''), 'AACTR7687Q'),
-    contact_email = coalesce(nullif(trim(contact_email), ''), 'rk.prince87@gmail.com'),
+    contact_email = case
+      when nullif(trim(contact_email), '') is null
+        or trim(contact_email) = 'rk.prince87@gmail.com'
+      then 'rk.16@rrtfound.com'
+      else contact_email
+    end,
     contact_phone = coalesce(nullif(trim(contact_phone), ''), '8765824343'),
     photo_paths = coalesce(
       photo_paths,
@@ -22,7 +27,7 @@ alter table public.about_page
   alter column registration_number set not null,
   alter column pan_number set default 'AACTR7687Q',
   alter column pan_number set not null,
-  alter column contact_email set default 'rk.prince87@gmail.com',
+  alter column contact_email set default 'rk.16@rrtfound.com',
   alter column contact_email set not null,
   alter column contact_phone set default '8765824343',
   alter column contact_phone set not null,

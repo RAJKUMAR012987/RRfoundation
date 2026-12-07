@@ -36,7 +36,7 @@ describe('About', () => {
 
     expect(page.textContent).toContain('AACTR7687Q');
     expect(page.textContent).toContain('748');
-    expect(page.textContent).toContain('rk.prince87@gmail.com');
+    expect(page.textContent).toContain('rk.16@rrtfound.com');
     expect(page.textContent).toContain('8765824343');
     expect(page.textContent).toContain('Raj Kumar Gupta');
     expect(page.textContent).toContain('2026');

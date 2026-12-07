@@ -2,40 +2,16 @@
      HERO
 ═══════════════════════════════════════════════ -->
 <section class="hh-hero" aria-labelledby="home-title">
-  <div class="hh-hero__bg" aria-hidden="true">
-    @if (homeVideoUrl(); as videoUrl) {
-      <video
-        class="hh-hero__video"
-        [src]="videoUrl"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="metadata"
-        aria-hidden="true"
-        tabindex="-1"
-      ></video>
-    } @else {
-      <img
-        ngSrc="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1800&q=85"
-        fill
-        priority
-        alt=""
-      />
-    }
-    <div class="hh-hero__overlay"></div>
-  </div>
-
   <div class="hh-hero__body">
     <div class="hh-hero__content">
       <span class="hh-pill">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Community-led nonprofit · Est. {{ aboutPage().foundedYear }}
+        Rooted in community · Est. {{ aboutPage().foundedYear }}
       </span>
       <h1 id="home-title">Change grows<br/>when communities<br/><em>lead.</em></h1>
       <p class="hh-hero__sub">
-        We work alongside people — not for them — to grow opportunity, wellbeing,
-        and lasting change rooted in community voices.
+        Real people. Shared purpose. A brighter future built together through care,
+        opportunity, and lasting community-led change.
       </p>
       <div class="hh-hero__actions">
         <a class="hh-btn hh-btn--primary" routerLink="/donate">
@@ -49,23 +25,65 @@
         <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Verified NGO</span>
         <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> 100% Transparent</span>
       </div>
+
+      <div class="hh-hero__people">
+        <span class="hh-hero__people-label">The people behind our work</span>
+        <div class="hh-hero__photos" aria-label="Our team">
+          <figure class="hh-hero__photo">
+            <div class="hh-hero__photo-image">
+              <img
+                ngSrc="/home-founder-chairman.jpeg"
+                fill
+                loading="eager"
+                alt="Raj Kumar Gupta, Chairman and Founder of RR Trust and Foundation"
+              />
+            </div>
+            <figcaption>
+              <strong>Raj Kumar Gupta</strong>
+              <span>Chairman &amp; Founder</span>
+            </figcaption>
+          </figure>
+          <figure class="hh-hero__photo">
+            <div class="hh-hero__photo-image">
+              <img
+                ngSrc="/home-senior-coordinator.jpeg"
+                fill
+                loading="eager"
+                alt="Narydeshwar Sharma Aryan, Senior Coordinator of RR Trust and Foundation"
+              />
+            </div>
+            <figcaption>
+              <strong>Narydeshwar Sharma Aryan</strong>
+              <span>Senior Coordinator</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
     </div>
 
-    <!-- Logo card floating -->
-    <div class="hh-hero__logo-card" aria-hidden="true">
-      <img
-        ngSrc="/rr-trust-logo.jpeg"
-        width="762"
-        height="617"
-        alt="RR Trust and Foundation"
-      />
-      <span>RR Trust &amp; Foundation</span>
+    <div class="hh-hero__video">
+      @if (homeVideoUrl(); as videoUrl) {
+        <video
+          #homeVideo
+          [src]="videoUrl"
+          autoplay
+          [muted]="true"
+          loop
+          playsinline
+          preload="metadata"
+          (loadeddata)="startHomeVideo(homeVideo)"
+          aria-label="Video showing RR Trust and Foundation's community work"
+        ></video>
+      } @else {
+        <img
+          ngSrc="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1200&q=85"
+          fill
+          priority
+          alt="Community members working together"
+        />
+      }
+      <span class="hh-hero__video-label">Together, we make a difference</span>
     </div>
-  </div>
-
-  <!-- Scroll cue -->
-  <div class="hh-hero__scroll" aria-hidden="true">
-    <span></span>
   </div>
 </section>
 

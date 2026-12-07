@@ -14,6 +14,17 @@ import {
   normalizeIndianPhoneDigits,
 } from '../../core/form-validation';
 
+type ContactNotification =
+  | {
+      type: 'contact';
+      name: string;
+      email: string;
+      phone: string;
+      subject: string;
+      message: string;
+    }
+  | { type: 'subscribe'; email: string };
+
 @Component({
   selector: 'app-contact',
   imports: [NgOptimizedImage, RouterLink, FormsModule],
@@ -33,6 +44,28 @@ export class Contact {
   message = '';
 
   readonly formState = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
+
+  private async sendNotification(payload: ContactNotification): Promise<void> {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Contact notification request failed with status ${response.status}.`);
+    }
+
+    const result: unknown = await response.json();
+    if (
+      typeof result !== 'object' ||
+      result === null ||
+      !('sent' in result) ||
+      result.sent !== true
+    ) {
+      throw new Error('The server did not confirm delivery of the contact notification.');
+    }
+  }
 
   isValidEmailAddress(email: string): boolean {
     return isValidEmailAddress(email);
@@ -59,11 +92,23 @@ export class Contact {
     return isValidEmailAddress(this.subscribeEmail);
   }
 
-  submitContact(): void {
-    if (!this.isContactFormValid) return;
+  async submitContact(): Promise<void> {
+    if (!this.isContactFormValid || this.formState() === 'submitting') return;
     this.formState.set('submitting');
-    // Replace with your real API call / EmailJS / Formspree endpoint
-    setTimeout(() => this.formState.set('success'), 1200);
+    try {
+      await this.sendNotification({
+        type: 'contact',
+        name: this.name.trim(),
+        email: this.email.trim(),
+        phone: this.phone.trim(),
+        subject: this.subject,
+        message: this.message.trim(),
+      });
+      this.formState.set('success');
+    } catch (error) {
+      console.error('Contact message submission failed.', error);
+      this.formState.set('error');
+    }
   }
 
   resetForm(): void {
@@ -79,10 +124,18 @@ export class Contact {
   subscribeEmail = '';
   readonly subState = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
-  subscribe(): void {
-    if (!this.isSubscribeEmailValid) return;
+  async subscribe(): Promise<void> {
+    if (!this.isSubscribeEmailValid || this.subState() === 'submitting') return;
     this.subState.set('submitting');
-    // Replace with your real newsletter API call (Mailchimp, etc.)
-    setTimeout(() => this.subState.set('success'), 1000);
+    try {
+      await this.sendNotification({
+        type: 'subscribe',
+        email: this.subscribeEmail.trim(),
+      });
+      this.subState.set('success');
+    } catch (error) {
+      console.error('Newsletter subscription submission failed.', error);
+      this.subState.set('error');
+    }
   }
 }
